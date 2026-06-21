@@ -1,0 +1,76 @@
+# Starship config — replicates the old Prezto "0x4a" prompt layout/colors,
+# with Starship's dynamic extras (rich git status, ahead/behind, language
+# versions, command duration) layered on top.
+#
+#   -> [code]                              (red, only on non-zero exit)
+#   user@host|/full/path on branch+!?  via 🐍 v3.x   took 1.2s
+#   >                                      (blue; yellow in vi command mode)
+
+add_newline = false   # compact, like 0x4a (no blank line between prompts)
+
+format = """
+$status\
+$username[@](bold)$hostname[|](bold)$directory$git_branch$git_status $all\
+$line_break\
+$character"""
+
+# --- 0x4a error line: "-> [code]" above the prompt, only when last cmd failed ---
+[status]
+disabled = false
+format = "[-> \\[$status\\]](bold red)\n"
+
+# --- user@host|path with 0x4a colors (red / orange-172 / green-70) ---
+[username]
+show_always = true
+style_user = "bold red"
+style_root = "bold red"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+trim_at = "."            # short hostname, like 0x4a's %m
+style = "fg:172"         # orange (256-color 172)
+format = "[$hostname]($style)"
+
+[directory]
+style = "fg:70"          # green (256-color 70)
+truncation_length = 0    # full path with ~ for home, like 0x4a
+truncate_to_repo = false
+format = "[$path]($style)"
+
+# --- git: " on <branch>" magenta + 0x4a-style status flags in green ---
+[git_branch]
+symbol = ""              # no Nerd Font glyph (matches 0x4a, dodges font issue)
+style = "magenta"
+format = " on [$branch]($style)"
+
+[git_status]
+style = "green"
+format = "[$all_status$ahead_behind]($style)"
+staged = "+"
+modified = "!"
+untracked = "?"
+stashed = "≡"
+conflicted = "✖"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+
+# --- command duration (a Starship extra) ---
+[cmd_duration]
+min_time = 500
+format = "took [$duration](yellow)"
+
+# --- 0x4a blue prompt symbol; yellow in vi command mode ---
+[character]
+success_symbol = "[>](bold blue)"
+error_symbol = "[>](bold blue)"   # 0x4a keeps the symbol blue; errors show on the top line
+vimcmd_symbol = "[>](bold yellow)"
+
+# --- keep cloud/context noise off ---
+[aws]
+disabled = true
+[gcloud]
+disabled = true
+[azure]
+disabled = true

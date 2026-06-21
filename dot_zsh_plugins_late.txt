@@ -1,0 +1,13 @@
+# Antidote bundle — POST-compinit plugins. Order is intentional:
+#   autosuggestions, then syntax-highlighting, then history-substring-search
+# (syntax-highlighting must precede history-substring-search; both after compinit).
+# fzf-tab MUST load after compinit but before autosuggestions/syntax-highlighting.
+Aloxaf/fzf-tab
+zsh-users/zsh-autosuggestions
+zsh-users/zsh-syntax-highlighting
+zsh-users/zsh-history-substring-search
+
+# Cherry-picked oh-my-zsh plugins (recover Prezto conveniences, no framework):
+ohmyzsh/ohmyzsh path:lib/git.zsh          # helpers (git_current_branch, etc.) the git plugin needs
+ohmyzsh/ohmyzsh path:plugins/git          # git aliases: gst, gco, gp, gl, gd, ...
+ohmyzsh/ohmyzsh path:plugins/extract      # 'extract <archive>' for any format

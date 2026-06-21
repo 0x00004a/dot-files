@@ -1,0 +1,15 @@
+#!/bin/sh
+
+alias ls='ls -F -G'
+alias ll='ls -l'
+#alias vim='/Applications/MacVim.app/Contents/MacOS/Vim'
+alias ap='pbpaste | xargs adb shell input text'
+alias cdc='cd ~/Dev/Projects'
+alias weather='curl wttr.in/~prevessin-moens'
+alias lldb='PATH="/usr/bin:$PATH" lldb'
+alias j11="export JAVA_HOME=`/usr/libexec/java_home -v 11`; java -version"
+alias j8="export JAVA_HOME=`/usr/libexec/java_home -v 1.8`; java -version"
+alias python="/opt/homebrew/bin/python3"
+alias pip="/opt/homebrew/bin/pip3"
+alias vim='nvim'
+alias notify-send='terminal-notifier -message'

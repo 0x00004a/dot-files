@@ -1,0 +1,150 @@
+
+# Kiro CLI pre block. Keep at the top of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh"
+
+
+
+#
+# Executes commands at the start of an interactive session.
+# Migrated from Prezto -> Antidote on 2026-06-21. Backup: ~/zsh-migration-backup-20260621/
+#
+
+# ---------------------------------------------------------------------------
+# Plugins (antidote). Completions load before compinit; the rest after.
+# ---------------------------------------------------------------------------
+source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
+antidote load "${ZDOTDIR:-$HOME}/.zsh_plugins.txt"          # pre-compinit (fpath)
+
+# ---------------------------------------------------------------------------
+# Completion (replaces Prezto 'completion' module)
+# ---------------------------------------------------------------------------
+autoload -Uz compinit
+_zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+# Glob in an array assignment (this DOES expand, unlike inside [[ ]]):
+# match the dump only if it's fresh (modified <24h ago).
+_zcompfresh=( ${_zcompdump}(Nmh-24) )
+if (( ${#_zcompfresh} )); then
+  compinit -C -d "$_zcompdump"   # fresh -> skip security audit + dump rebuild (fast)
+else
+  compinit -d "$_zcompdump"      # missing/stale -> full rebuild once/day
+fi
+unset _zcompdump _zcompfresh
+setopt COMPLETE_IN_WORD ALWAYS_TO_END PATH_DIRS AUTO_MENU AUTO_LIST AUTO_PARAM_SLASH
+unsetopt MENU_COMPLETE FLOW_CONTROL
+zstyle ':completion:*' menu no                   # fzf-tab takes over the menu
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
+# fzf-tab: interactive fzf-powered completion menu
+zstyle ':completion:*:descriptions' format '[%d]'     # group headers (enables fzf-tab groups)
+zstyle ':fzf-tab:*' switch-group '<' '>'              # '<' / '>' to switch completion groups
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'lsd -1 --color=always $realpath'  # dir preview on cd
+
+antidote load "${ZDOTDIR:-$HOME}/.zsh_plugins_late.txt"     # post-compinit
+
+# ---------------------------------------------------------------------------
+# Editor: vi mode (replaces Prezto 'editor' module, key-bindings 'vi')
+# ---------------------------------------------------------------------------
+bindkey -v
+export KEYTIMEOUT=1   # snappy ESC -> command-mode switch (not an emacs binding)
+
+# Redraw the prompt on vi keymap change so Starship's vicmd indicator updates.
+function zle-keymap-select zle-line-init { zle reset-prompt }
+zle -N zle-keymap-select
+zle -N zle-line-init
+
+# history-substring-search keybindings (vi + arrows)
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey -M vicmd 'k' history-substring-search-up
+bindkey -M vicmd 'j' history-substring-search-down
+
+# ---------------------------------------------------------------------------
+# History (replaces Prezto 'history' module)
+# ---------------------------------------------------------------------------
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=10000
+SAVEHIST=10000
+setopt BANG_HIST EXTENDED_HISTORY INC_APPEND_HISTORY SHARE_HISTORY \
+       HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS \
+       HIST_FIND_NO_DUPS HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS HIST_VERIFY
+
+# ---------------------------------------------------------------------------
+# Directory (replaces Prezto 'directory' module)
+# ---------------------------------------------------------------------------
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT PUSHD_TO_HOME \
+       CDABLE_VARS MULTIOS EXTENDED_GLOB
+unsetopt CLOBBER
+
+# ---------------------------------------------------------------------------
+# Utility aliases (replaces Prezto 'utility'/'osx' modules)
+# ---------------------------------------------------------------------------
+alias ls='ls -G'           # macOS colorized ls
+alias ll='ls -lhG'
+alias la='ls -lAhG'
+alias grep='grep --color=auto'
+alias mv='mv -i'
+alias cp='cp -i'
+alias rm='rm -i'
+alias ql='qlmanage -p &>/dev/null'   # quicklook (osx module)
+
+# autosuggestions tuning
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+
+# ---------------------------------------------------------------------------
+# Tools that Prezto modules used to initialize
+# ---------------------------------------------------------------------------
+command -v zoxide  >/dev/null && eval "$(zoxide init zsh)"          # 'zoxide' module
+# thefuck spawns Python (~130ms) — lazy-load it on first use instead of every startup.
+if command -v thefuck >/dev/null; then
+  fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
+fi
+command -v pyenv   >/dev/null && eval "$(pyenv init - zsh)"        # 'python' module
+if command -v kubectl >/dev/null; then                            # 'kubernetes' module
+  alias k=kubectl
+fi
+
+# ---------------------------------------------------------------------------
+# Prompt: Starship (old 0x4a theme kept at ~/.config/zsh/prompt_0x4a.zsh for rollback)
+# ---------------------------------------------------------------------------
+eval "$(starship init zsh)"
+
+# Customize to your needs...
+if [ -f .envsh ] 
+then
+  source .envsh
+fi
+if [ -f .aliash ]
+then
+  source .aliash
+fi
+
+test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="/Users/jeremy/.sdkman"
+[[ -s "/Users/jeremy/.sdkman/bin/sdkman-init.sh" ]] && source "/Users/jeremy/.sdkman/bin/sdkman-init.sh"
+
+export PATH="$PATH:$HOME/.local/bin"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/jeremy/.cache/lm-studio/bin"
+
+
+[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+
+source /Users/jeremy/.config/broot/launcher/bash/br
+
+# Added by Antigravity
+export PATH="/Users/jeremy/.antigravity/antigravity/bin:$PATH"
+
+
+
+# OpenFang
+export PATH=/Users/jeremy/Developer/Projects/claw-sandbox/openfang/bin:$PATH
+
+
+# Kiro CLI post block. Keep at the bottom of this file.
+[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
+___MY_VMOPTIONS_SHELL_FILE="${HOME}/.jetbrains.vmoptions.sh"; if [ -f "${___MY_VMOPTIONS_SHELL_FILE}" ]; then . "${___MY_VMOPTIONS_SHELL_FILE}"; fi
