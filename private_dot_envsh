@@ -1,44 +1,49 @@
 #!/bin/sh
+#
+# Environment variables ONLY. Sourced from ~/.zshrc.
+# (Aliases live in ~/.aliases; tool init / eval lives in ~/.zshrc.)
+#
+
+# --- man pages ---
 export MANPATH=/usr/share/man:/usr/X11R6/man:/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/share/man:$MANPATH
-#export JAVA_HOME=$(/usr/libexec/java_home -v 21.0.5)
+
+# --- languages / build tools ---
 export JRUBY_HOME=/Users/jeremy/Developer/tools/jruby
 export GEM_HOME=$HOME/.gems
-export EDITOR=nvim
-export VISUAL=$EDITOR
 export ANT_OPTS=-Xmx512m
 export MAVEN_OPTS=-Xmx512m
+
+# --- editor (nvim everywhere) ---
+export EDITOR=nvim
+export VISUAL=$EDITOR
+
+# --- misc tools ---
 export BAT_THEME=base16
+export HOMEBREW_NO_ENV_HINTS=true
 
-export PATH=$HOME/bin:/opt/homebrew/bin:/Applications/android-sdk-macosx/platform-tools:$GEM_HOME/bin:$PATH:$HOME/.local/bin:$HOME/.jenv/bin
-
+# --- OpenFaaS ---
 export OPENFAAS_URL=http://openfaas.local:8080
 export OPENFAAS_PREFIX=docker-registry.local:5000
 
-#fzf 
-source <(fzf --zsh) 
+# --- fzf appearance / behavior ---
 export FZF_CTRL_T_OPTS="--walker-skip .git,node_modules,target --preview 'bat -n --color=always {}' --bind 'ctrl-/:change-preview-window(down|hidden|)'"
 export FZF_ALT_C_OPTS="--walker-skip .git,node_modules,target --preview 'tree -C {}'"
 export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --color=bg+:#232936,bg:#1b202a,spinner:#608cc3,hl:#51617d,fg:#9aa7bd,header:#51617d,info:#56adb7,pointer:#608cc3,marker:#608cc3,fg+:#9aa7bd,prompt:#608cc3,hl+:#608cc3"
 
-#ripgrep
-#source <(rg --generate complete-zsh)
-
-#k8
-source <(kubectl completion zsh)
-source /opt/homebrew/share/kube-ps1.sh
-
-#python venv
-#VIRTUAL_ENV_DISABLE_PROMPT=yes
-#source $HOME/.pydefault/bin/activate   # disabled 2026-06-21 — no auto-activate .pydefault
-
-#Java
-eval "$(jenv init -)"
-
-#homebrew
-export HOMEBREW_NO_ENV_HINTS=true
-
-#zoxide
-eval "$(zoxide init zsh)"
-
-# secrets (untracked): see ~/.secrets
-[ -f ~/.secrets ] && source ~/.secrets
+# --- PATH (consolidated; was scattered across .envsh + .zshrc) ---
+# Use zsh array form so -U actually dedupes. (Scalar `PATH="..."` assignment
+# does NOT honor -U, which is why the old scattered exports piled up dupes.)
+typeset -gU path
+path=(
+  $HOME/bin
+  /opt/homebrew/bin
+  /Applications/android-sdk-macosx/platform-tools
+  $GEM_HOME/bin
+  $path
+  $HOME/.local/bin
+  $HOME/.jenv/bin
+  $HOME/.cache/lm-studio/bin
+  $HOME/.antigravity/antigravity/bin
+  $HOME/Developer/Projects/claw-sandbox/openfang/bin
+)
+export PATH

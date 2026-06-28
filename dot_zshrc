@@ -78,31 +78,31 @@ setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT PUSHD_TO_HOME \
 unsetopt CLOBBER
 
 # ---------------------------------------------------------------------------
-# Utility aliases (replaces Prezto 'utility'/'osx' modules)
+# Aliases live in ~/.aliases (sourced near the end of this file).
 # ---------------------------------------------------------------------------
-alias ls='ls -G'           # macOS colorized ls
-alias ll='ls -lhG'
-alias la='ls -lAhG'
-alias grep='grep --color=auto'
-alias mv='mv -i'
-alias cp='cp -i'
-alias rm='rm -i'
-alias ql='qlmanage -p &>/dev/null'   # quicklook (osx module)
 
 # autosuggestions tuning
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
 # ---------------------------------------------------------------------------
-# Tools that Prezto modules used to initialize
+# Tool initialization (eval/source — kept out of ~/.envsh, which is vars-only)
 # ---------------------------------------------------------------------------
 command -v zoxide  >/dev/null && eval "$(zoxide init zsh)"          # 'zoxide' module
+command -v pyenv   >/dev/null && eval "$(pyenv init - zsh)"         # 'python' module
+command -v jenv    >/dev/null && eval "$(jenv init -)"             # Java version manager
+
+# fzf key bindings + completion
+command -v fzf >/dev/null && source <(fzf --zsh)
+
+# kubernetes
+if command -v kubectl >/dev/null; then
+  source <(kubectl completion zsh)
+  [ -f /opt/homebrew/share/kube-ps1.sh ] && source /opt/homebrew/share/kube-ps1.sh
+fi
+
 # thefuck spawns Python (~130ms) — lazy-load it on first use instead of every startup.
 if command -v thefuck >/dev/null; then
   fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
-fi
-command -v pyenv   >/dev/null && eval "$(pyenv init - zsh)"        # 'python' module
-if command -v kubectl >/dev/null; then                            # 'kubernetes' module
-  alias k=kubectl
 fi
 
 # ---------------------------------------------------------------------------
@@ -111,39 +111,23 @@ fi
 eval "$(starship init zsh)"
 
 # Customize to your needs...
-if [ -f .envsh ] 
-then
-  source .envsh
-fi
-if [ -f .aliash ]
-then
-  source .aliash
-fi
+# Environment variables (vars-only) and aliases (aliases-only), absolute paths
+# so they load regardless of the shell's startup directory.
+[ -f ~/.envsh ]   && source ~/.envsh
+[ -f ~/.aliases ] && source ~/.aliases
+
+# Secrets (untracked)
+[ -f ~/.secrets ] && source ~/.secrets
 
 test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="/Users/jeremy/.sdkman"
-[[ -s "/Users/jeremy/.sdkman/bin/sdkman-init.sh" ]] && source "/Users/jeremy/.sdkman/bin/sdkman-init.sh"
-
-export PATH="$PATH:$HOME/.local/bin"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/jeremy/.cache/lm-studio/bin"
-
+# PATH entries (LM Studio, Antigravity, OpenFang, .local/bin) live in ~/.envsh.
+# NOTE: those CLI installers may re-append their own PATH line here on update —
+# harmless (path is -U, so dupes collapse); move any back into ~/.envsh.
 
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
 source /Users/jeremy/.config/broot/launcher/bash/br
-
-# Added by Antigravity
-export PATH="/Users/jeremy/.antigravity/antigravity/bin:$PATH"
-
-
-
-# OpenFang
-export PATH=/Users/jeremy/Developer/Projects/claw-sandbox/openfang/bin:$PATH
-
 
 # Kiro CLI post block. Keep at the bottom of this file.
 [[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"

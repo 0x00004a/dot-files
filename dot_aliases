@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# Custom aliases ONLY. Sourced from ~/.zshrc.
+# (Environment variables live in ~/.envsh; tool init lives in ~/.zshrc.)
+#
+
+# --- ls / file listing (macOS colorized) ---
+alias ls='ls -FG'           # -F type indicators, -G color
+alias ll='ls -lhG'          # long, human-readable sizes
+alias la='ls -lAhG'         # long, incl. dotfiles
+
+# --- safety / interactive ---
+alias grep='grep --color=auto'
+alias mv='mv -i'
+alias cp='cp -i'
+alias rm='rm -i'
+
+# --- macOS ---
+alias ql='qlmanage -p &>/dev/null'        # quicklook
+alias notify-send='terminal-notifier -message'
+
+# --- editors / tools ---
+alias vim='nvim'
+alias lldb='PATH="/usr/bin:$PATH" lldb'
+
+# --- kubernetes (only if kubectl is installed) ---
+command -v kubectl >/dev/null && alias k=kubectl
+
+# --- shortcuts ---
+alias cdc='cd ~/Developer/Projects'
+alias ap='pbpaste | xargs adb shell input text'
+alias weather='curl wttr.in/~prevessin-moens'
